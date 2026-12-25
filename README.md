@@ -18,6 +18,8 @@ npm run dev
 
 Then open http://localhost:5173. It starts in mock mode, which needs no key and spends no credits.
 
+To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `mic-refused` or `too-short`.
+
 ## Check it
 
 ```bash
