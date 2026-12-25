@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans-devanagari";
+
+@theme {
+  --font-sans: "Noto Sans Devanagari Variable", "Noto Sans", system-ui, sans-serif;
+  --color-paper: #eef3f0;
+  --color-card: #ffffff;
+  --color-ink: #12302b;
+  --color-muted: #4a635d;
+  --color-line: #c9d6d0;
+  --color-leaf: #1f6f5c;
+  --color-marigold: #f4b43a;
+  --color-marigold-deep: #e09a12;
+  --color-um: #b3361b;
+  --color-um-soft: #fbe3db;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-leaf);
+  outline-offset: 3px;
+}
+
+/* Headings take focus when a screen changes, so screen readers read them. No ring needed. */
+h1:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
