@@ -45,10 +45,8 @@ export function MeasureRow({ measure }: { measure: Measure }) {
           <p className="w-28 text-right text-sm font-semibold">{SCORE_WORDS[score]}</p>
         </div>
       )}
-      <p className="mt-2 text-sm text-muted">
-        Practice target: {target}
-        {note ? ` (${note})` : ""}
-      </p>
+      <p className="mt-2 text-sm text-muted">Practice target: {target}</p>
+      {note && <p className="mt-1 text-sm text-muted">{note}</p>}
     </li>
   );
 }

@@ -10,7 +10,7 @@ export function ResultScreen({ result, onAgain }: { result: TalkResult; onAgain:
   const { coaching } = result;
   return (
     <Screen title="Here's how you sounded">
-      <Bilingual local={coaching.strengthLocal} english={coaching.strengthEnglish} />
+      {coaching && <Bilingual local={coaching.strengthLocal} english={coaching.strengthEnglish} />}
 
       <div className="rounded-2xl bg-card p-5">
         <Timeline talk={result} />
@@ -47,10 +47,19 @@ export function Coaching({ result: { coaching, drill } }: { result: TalkResult }
   return (
     <div className="rounded-2xl bg-ink p-5 text-white">
       <h2 className="font-bold text-marigold">Your next thing to work on</h2>
-      <p lang="hi" className="mt-2 text-xl leading-relaxed font-semibold">
-        {coaching.tipLocal}
-      </p>
-      <p className="mt-1 text-white/85">{coaching.tipEnglish}</p>
+      {coaching ? (
+        <>
+          <p lang="hi" className="mt-2 text-xl leading-relaxed font-semibold">
+            {coaching.tipLocal}
+          </p>
+          <p className="mt-1 text-white/85">{coaching.tipEnglish}</p>
+        </>
+      ) : (
+        <p className="mt-2 text-white/85">
+          I couldn't write your tip this time. Your numbers are still right, and this drill fits
+          them.
+        </p>
+      )}
       <details className="mt-4 border-t border-white/25 pt-3">
         <summary className="cursor-pointer py-1 font-bold">
           {drill.title}, {drill.minutes} minutes

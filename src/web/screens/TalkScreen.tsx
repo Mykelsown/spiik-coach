@@ -23,6 +23,7 @@ export function TalkScreen({ talk, onReady, onRestart }: Props) {
 }
 
 function Part({ name, text }: { name: string; text: string }) {
+  if (!text) return null; // a very short idea can fill fewer than three parts
   return (
     <div>
       <h2 className="text-sm font-bold text-leaf">{name}</h2>

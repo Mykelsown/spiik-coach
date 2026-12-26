@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/server/app.ts";
 import { loadConfig } from "../src/server/config.ts";
+import { encodeWav, SAMPLE_RATE } from "../src/web/audio/wav.ts";
 
 let server: Server;
 let base: string;
@@ -14,10 +15,19 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-async function post(path: string, scenario = "first", language = "hi-IN") {
+const silence = (seconds: number) => encodeWav(new Float32Array(seconds * SAMPLE_RATE));
+
+type Options = { scenario?: string; language?: string; pieces?: number[]; starts?: number[] };
+
+async function post(path: string, options: Options = {}) {
+  const { scenario = "first", language = "hi-IN" } = options;
+  const pieces = options.pieces ?? (path === "/api/idea" ? [20] : [22, 23, 8]);
+  const starts =
+    options.starts ?? pieces.map((_, i) => pieces.slice(0, i).reduce((a, b) => a + b, 0));
   const form = new FormData();
   form.append("language", language);
-  form.append("audio", new Blob(["not checked yet"]), "piece.wav");
+  if (path === "/api/talk") form.append("starts", JSON.stringify(starts));
+  for (const seconds of pieces) form.append("audio", silence(seconds), "piece.wav");
   const res = await fetch(base + path, {
     method: "POST",
     body: form,
@@ -42,24 +52,38 @@ describe("the server in mock mode", () => {
     expect(count).toBeLessThanOrEqual(110);
   });
 
-  it("returns a full result, with fewer fillers on the second try", async () => {
-    const count = async (scenario: string) => {
-      const { lines } = await post("/api/talk", scenario);
-      expect(lines.map((l) => l.step).slice(0, 3)).toEqual(["listening", "measuring", "coaching"]);
-      const { result } = lines[3];
-      expect(result.measures).toHaveLength(4);
-      return result.words.filter((w: { filler?: string }) => w.filler === "hard").length;
-    };
-    expect(await count("first")).toBe(7);
-    expect(await count("second")).toBe(2);
+  it("scores a talk sent in three pieces with the numbers I worked out by hand", async () => {
+    const { lines } = await post("/api/talk");
+    expect(lines.map((l) => l.step).slice(0, 3)).toEqual(["listening", "measuring", "coaching"]);
+    const { result } = lines[3];
+    expect(result.durationSeconds).toBe(53);
+    expect(result.words.filter((w: { filler?: string }) => w.filler === "hard")).toHaveLength(7);
+    // 7 fillers in 53 s, 93 other words in 51 s, and one 3 second gap in 53 s.
+    expect(result.measures.map((m: { value: number }) => m.value)).toEqual([7.9, 109, 1.1, 4]);
+    expect(result.drill.title).toBe("Swap the um for a breath");
+  });
+
+  it("has fewer fillers on the second try", async () => {
+    const { lines } = await post("/api/talk", { scenario: "second" });
+    expect(lines[3].result.measures[0].value).toBe(2.3);
   });
 
   it.each(["busy", "no-credits", "no-speech", "no-english"])("can pretend: %s", async (code) => {
-    const { lines } = await post("/api/talk", code);
+    const { lines } = await post("/api/talk", { scenario: code });
     expect(lines.at(-1)).toEqual({ error: code });
   });
 
   it("refuses a language it does not support", async () => {
-    expect((await post("/api/idea", "first", "xx-XX")).status).toBe(400);
+    expect((await post("/api/idea", { language: "xx-XX" })).status).toBe(400);
+  });
+
+  it("checks lengths itself, because anyone can skip the page", async () => {
+    expect((await post("/api/idea", { pieces: [31] })).status).toBe(400);
+    expect((await post("/api/talk", { pieces: [26] })).status).toBe(400);
+    expect((await post("/api/talk", { pieces: [25, 25, 11] })).status).toBe(400);
+  });
+
+  it("refuses pieces whose start times do not add up", async () => {
+    expect((await post("/api/talk", { pieces: [20, 20], starts: [0, 0] })).status).toBe(400);
   });
 });

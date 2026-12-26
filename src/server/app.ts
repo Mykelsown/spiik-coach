@@ -12,15 +12,19 @@ import type {
 } from "../shared/types.ts";
 import type { Config } from "./config.ts";
 import { sendProgress, TalkError } from "./progress.ts";
-import { sampleTalk } from "./sample-result.ts";
 import type { SarvamClient } from "./sarvam/client.ts";
 import { createMockClient, isMockScenario, type MockScenario } from "./sarvam/mock.ts";
+import { createRealClient } from "./sarvam/real.ts";
+import { readPieces, scoreTalk } from "./talk.ts";
+import { wavSeconds } from "./wav.ts";
 
 // 60 seconds of 16 kHz, 16-bit audio is under 2 MB, and it arrives in at most 4 pieces.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 2_000_000, files: 4, fields: 10, fieldSize: 1000 },
 });
+
+const LONGEST_IDEA_SECONDS = 30; // Sarvam's limit for one request
 
 function readLanguage(value: unknown): Language | null {
   return value === "hi-IN" ? value : null;
@@ -36,7 +40,7 @@ export function createApp(config: Config, mockWaitMs?: number) {
   app.disable("x-powered-by");
 
   function clientFor(req: Request): SarvamClient {
-    if (config.mode === "real") throw new Error("Real mode arrives in phase 4.");
+    if (config.mode === "real" && config.apiKey) return createRealClient({ apiKey: config.apiKey });
     return createMockClient(scenarioFor(req), mockWaitMs);
   }
 
@@ -47,7 +51,8 @@ export function createApp(config: Config, mockWaitMs?: number) {
   app.post("/api/idea", upload.single("audio"), async (req, res) => {
     const language = readLanguage(req.body?.language);
     const audio = req.file;
-    if (!language || !audio) {
+    const seconds = audio ? wavSeconds(audio.buffer) : null;
+    if (!language || !audio || seconds === null || seconds > LONGEST_IDEA_SECONDS) {
       res.status(400).json({ error: "problem" satisfies ErrorCode });
       return;
     }
@@ -63,22 +68,18 @@ export function createApp(config: Config, mockWaitMs?: number) {
 
   app.post("/api/talk", upload.array("audio"), async (req, res) => {
     const language = readLanguage(req.body?.language);
-    const [piece] = (req.files ?? []) as Express.Multer.File[];
-    if (!language || !piece) {
+    const files = (req.files ?? []) as Express.Multer.File[];
+    const pieces = readPieces(
+      files.map((file) => file.buffer),
+      req.body?.starts,
+    );
+    if (!language || !pieces) {
       res.status(400).json({ error: "problem" satisfies ErrorCode });
       return;
     }
-    await sendProgress<TalkStep, TalkResult>(res, async (step) => {
-      const client = clientFor(req);
-      const scenario = scenarioFor(req);
-      step("listening");
-      const { words } = await client.transcribeTalk(piece.buffer);
-      if (words.length === 0) throw new TalkError("no-speech");
-      if (scenario === "no-english") throw new TalkError("no-english");
-      step("measuring");
-      const take = scenario === "second" ? "second" : "first";
-      return sampleTalk(client, take, words, () => step("coaching"));
-    });
+    await sendProgress<TalkStep, TalkResult>(res, (step) =>
+      scoreTalk(clientFor(req), pieces, language, step),
+    );
   });
 
   app.use("/api", (_req, res) => {

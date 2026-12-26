@@ -1,5 +1,6 @@
 import type { Coaching, EnglishTalk, Word } from "../../shared/types.ts";
 import type { SarvamClient } from "./client.ts";
+import { wavSeconds } from "../wav.ts";
 import { SarvamError } from "./http.ts";
 
 /** What the mock should pretend. The page asks for one with ?mock=busy in its address. */
@@ -46,7 +47,7 @@ const SECOND_TRY = `Good morning. I want to open a small phone repair shop near 
   morning and collect it after their last lecture. I know this work, and I know these students.
   Give me, uh, one small room and three months, and I will show you that it can pay for itself.`;
 
-const HINDI_TALK = "Namaste, main apne college ke paas ek dukaan kholna chahta hoon.";
+const HINDI_TALK = "नमस्ते, मैं अपने कॉलेज के पास एक दुकान खोलना चाहता हूँ।";
 
 const COACHING: Record<"first" | "second", Coaching> = {
   first: {
@@ -84,6 +85,7 @@ export function layOut(script: string): Word[] {
 
 export function createMockClient(scenario: MockScenario = "first", waitMs = 900): SarvamClient {
   const take = scenario === "second" ? "second" : "first";
+  let heardSeconds = 0; // how far into the script the pieces so far have come
   const wait = () => new Promise<void>((done) => setTimeout(done, waitMs));
 
   async function hear() {
@@ -97,11 +99,18 @@ export function createMockClient(scenario: MockScenario = "first", waitMs = 900)
       await hear();
       return { english: scenario === "no-speech" ? "" : ROUGH_ENGLISH };
     },
-    async transcribeTalk() {
+    async transcribeTalk(wav) {
+      const from = heardSeconds;
+      heardSeconds += wavSeconds(wav) ?? 0;
+      const to = heardSeconds;
       await hear();
       if (scenario === "no-speech") return { transcript: "", words: [] };
-      if (scenario === "no-english") return { transcript: HINDI_TALK, words: layOut(HINDI_TALK) };
-      const words = layOut(take === "second" ? SECOND_TRY : FIRST_TRY);
+      const script =
+        scenario === "no-english" ? HINDI_TALK : take === "second" ? SECOND_TRY : FIRST_TRY;
+      // Like Sarvam, times count from the start of the piece, not the talk.
+      const words = layOut(script)
+        .filter((word) => word.start >= from && word.start < to)
+        .map((word) => ({ ...word, start: word.start - from, end: word.end - from }));
       return { transcript: words.map((w) => w.text).join(" "), words };
     },
     async makeTalk() {
