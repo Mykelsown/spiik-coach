@@ -26,7 +26,7 @@ export function MainButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
     <button
       type="button"
       {...props}
-      className="min-h-14 w-full rounded-full bg-marigold px-6 py-3 text-lg font-bold text-ink transition-colors hover:bg-marigold-deep"
+      className="min-h-14 w-full rounded-full bg-marigold px-6 py-3 text-lg font-bold text-ink transition-colors hover:bg-marigold-deep disabled:bg-line"
     />
   );
 }

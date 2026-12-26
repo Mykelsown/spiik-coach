@@ -6,10 +6,21 @@ type Props = { recorder: ReturnType<typeof useRecorder>; maxSeconds: number; sta
 const BARS = 24;
 
 export function RecorderPanel({ recorder, maxSeconds, startLabel }: Props) {
-  if (!recorder.isRecording) {
+  if (recorder.status === "preparing") {
     return (
       <Actions>
-        <MainButton onClick={recorder.start}>{startLabel}</MainButton>
+        <p role="status" className="py-4 text-center text-lg font-semibold">
+          Getting your recording ready
+        </p>
+      </Actions>
+    );
+  }
+  if (recorder.status !== "recording") {
+    return (
+      <Actions>
+        <MainButton onClick={recorder.start} disabled={recorder.status === "starting"}>
+          {recorder.status === "starting" ? "Allow the microphone to start" : startLabel}
+        </MainButton>
       </Actions>
     );
   }

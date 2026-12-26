@@ -6,13 +6,13 @@ export type Problem = { title: string; body: string; next: "resend" | "record"; 
 export const PROBLEMS: Record<ErrorCode, Problem> = {
   "mic-refused": {
     title: "I can't hear you yet",
-    body: "Your browser is blocking the microphone. Allow it from the icon beside the web address.",
+    body: "Allow the microphone from the icon beside the web address, and check that one is connected.",
     next: "record",
     button: "I've allowed it",
   },
   "too-short": {
     title: "That was very short",
-    body: "I need at least 10 seconds to give you useful feedback.",
+    body: "Keep going for at least 10 seconds, so I have enough to work with.",
     next: "record",
     button: "Record again",
   },

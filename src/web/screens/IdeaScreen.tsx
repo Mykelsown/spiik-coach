@@ -4,12 +4,18 @@ import { useRecorder } from "../audio/useRecorder.ts";
 import { RecorderPanel } from "../components/RecorderPanel.tsx";
 import { Bilingual, Screen } from "../components/ui.tsx";
 
+const MIN_SECONDS = 3;
 const MAX_SECONDS = 29; // Sarvam takes 30 at most
 
 type Props = { onDone: (recording: Recording) => void; onError: (code: ErrorCode) => void };
 
 export function IdeaScreen({ onDone, onError }: Props) {
-  const recorder = useRecorder({ maxSeconds: MAX_SECONDS, onDone, onError });
+  const recorder = useRecorder({
+    minSeconds: MIN_SECONDS,
+    maxSeconds: MAX_SECONDS,
+    onDone,
+    onError,
+  });
   return (
     <Screen title="What do you want to say?">
       <Bilingual

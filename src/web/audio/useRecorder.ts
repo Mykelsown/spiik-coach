@@ -1,56 +1,113 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ErrorCode } from "../../shared/types.ts";
 import { mockScenario } from "../mock.ts";
-import type { Recording } from "./recording.ts";
+import { prepareRecording, type Recording } from "./recording.ts";
 
 type Options = {
+  minSeconds: number;
   maxSeconds: number;
   onDone: (recording: Recording) => void;
   onError: (code: ErrorCode) => void;
 };
 
-/**
- * A pretend recorder with the timer, level and automatic stop of a real one. Phase 3 puts the
- * microphone behind this same hook, so no screen has to change.
- */
-export function useRecorder({ maxSeconds, onDone, onError }: Options) {
-  const [startedAt, setStartedAt] = useState<number | null>(null);
+type Status = "idle" | "starting" | "recording" | "preparing";
+
+/** Turns a loudness into 0 to 1 the way ears hear it, so normal speech fills half the meter. */
+function meterLevel(samples: Float32Array): number {
+  const loudness = Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
+  const decibels = 20 * Math.log10(Math.max(loudness, 1e-5));
+  return Math.min(1, Math.max(0, (decibels + 55) / 45));
+}
+
+/** Records the microphone, with a timer, a level and an automatic stop. */
+export function useRecorder({ minSeconds, maxSeconds, onDone, onError }: Options) {
+  const [status, setStatus] = useState<Status>("idle");
   const [seconds, setSeconds] = useState(0);
   const [level, setLevel] = useState(0);
+  const stopRef = useRef<(() => void) | null>(null);
+  const closeRef = useRef<(() => void) | null>(null);
+  const gone = useRef(false);
 
-  const latest = useRef({ onDone, onError });
+  // Leaving the screen lets go of the microphone and drops the recording.
   useEffect(() => {
-    latest.current = { onDone, onError };
-  });
-
-  const finish = useCallback((length: number) => {
-    setStartedAt(null);
-    setLevel(0);
-    if (mockScenario() === "too-short") latest.current.onError("too-short");
-    else
-      latest.current.onDone({ seconds: length, pieces: [{ wav: new Blob(["mock"]), start: 0 }] });
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      closeRef.current?.();
+    };
   }, []);
 
-  useEffect(() => {
-    if (startedAt === null) return;
-    const timer = setInterval(() => {
-      const elapsed = (Date.now() - startedAt) / 1000;
-      if (elapsed >= maxSeconds) return finish(maxSeconds);
-      setSeconds(elapsed);
-      setLevel(0.35 + 0.3 * Math.sin(elapsed * 7) + 0.25 * Math.sin(elapsed * 3.1));
-    }, 100);
-    return () => clearInterval(timer);
-  }, [startedAt, maxSeconds, finish]);
+  async function start() {
+    if (status !== "idle") return;
+    setStatus("starting");
+    setSeconds(0);
 
-  return {
-    isRecording: startedAt !== null,
-    seconds,
-    level: Math.min(1, Math.max(0, level)),
-    start: () => {
-      if (mockScenario() === "mic-refused") return onError("mic-refused");
-      setSeconds(0);
-      setStartedAt(Date.now());
-    },
-    stop: () => finish(seconds),
-  };
+    // Made inside the tap, because phones only let a tap start audio.
+    const context = new AudioContext();
+    let stream: MediaStream;
+    try {
+      if (mockScenario() === "mic-refused") throw new Error("mock: refused");
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      void context.close();
+      if (!gone.current) onError("mic-refused");
+      return;
+    }
+
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const close = () => {
+      clearInterval(timer);
+      stream.getTracks().forEach((track) => track.stop());
+      if (context.state !== "closed") void context.close();
+      stopRef.current = null;
+      closeRef.current = null;
+    };
+    closeRef.current = close;
+    if (gone.current) return close();
+
+    try {
+      void context.resume();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const heard = new Float32Array(analyser.fftSize);
+
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (event) => chunks.push(event.data);
+      recorder.onstop = async () => {
+        close();
+        if (gone.current) return;
+        setStatus("preparing");
+        try {
+          const blob = new Blob(chunks, { type: recorder.mimeType });
+          const result = await prepareRecording(blob, { minSeconds, maxSeconds });
+          if (gone.current) return;
+          if (typeof result === "string") onError(result);
+          else onDone(result);
+        } catch {
+          if (!gone.current) onError("problem");
+        }
+      };
+      stopRef.current = () => {
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+
+      recorder.start();
+      const startedAt = performance.now();
+      setStatus("recording");
+      timer = setInterval(() => {
+        const elapsed = (performance.now() - startedAt) / 1000;
+        analyser.getFloatTimeDomainData(heard);
+        setSeconds(Math.min(elapsed, maxSeconds));
+        setLevel(meterLevel(heard));
+        if (elapsed >= maxSeconds) stopRef.current?.();
+      }, 100);
+    } catch {
+      close();
+      onError("problem");
+    }
+  }
+
+  return { status, seconds, level, start, stop: () => stopRef.current?.() };
 }
