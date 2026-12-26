@@ -8,7 +8,7 @@ import {
   weakestOf,
   type Measure,
 } from "../src/scoring/measures.ts";
-import { markFillers, withoutFillers } from "../src/scoring/words.ts";
+import { emptySpaces, markFillers, withoutFillers } from "../src/scoring/words.ts";
 
 /** Each word takes 0.3 s. A number is a silence in seconds before the next word. */
 function say(...parts: (string | number)[]) {
@@ -50,6 +50,29 @@ describe("fillers", () => {
 
   it("counts per minute of recording", () => {
     expect(measureFillers(say("um um"), 30).value).toBe(4);
+  });
+});
+
+describe("empty spaces", () => {
+  it("shows a gap of half a second or more inside a sentence, with its length", () => {
+    const spaces = emptySpaces(say("a small", 0.88, "phone shop", 0.49, "here"));
+    expect(spaces.map((space) => space && Number(space.toFixed(2)))).toEqual([
+      null,
+      null,
+      0.88,
+      null,
+      null,
+    ]);
+  });
+
+  it("leaves out the normal rest after a sentence", () => {
+    expect(emptySpaces(say("Hello.", 2, "Hi"))).toEqual([null, null]);
+  });
+
+  it("never counts one as a filler", () => {
+    const words = say("a small", 0.88, "phone shop");
+    expect(measureFillers(words, 60).value).toBe(0);
+    expect(markFillers(words).some((word) => "filler" in word)).toBe(false);
   });
 });
 

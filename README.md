@@ -58,6 +58,8 @@ Recordings stay in memory and are dropped once the result is back.
 
 The filler count can be too low. In real calls with two computer-voice clips, each with five fillers in its script, Saaras wrote down all five in one and only two in the other. In that second clip I found at least two places with a voice sound and no word for it. I have not yet checked it on my own voice against a hand count, so the page calls it an estimate.
 
+The transcript shows a gap of half a second or more inside a sentence as a dashed box with its length. That means no words were heard there. I don't guess that it was an um, and it never adds to the filler count. A gap of 3 seconds or more still counts as a long pause.
+
 To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `mic-refused` or `too-short`.
 
 ## Check it

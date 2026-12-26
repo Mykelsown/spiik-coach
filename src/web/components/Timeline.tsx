@@ -2,7 +2,7 @@ import type { TalkResult } from "../../shared/types.ts";
 import { countFillers } from "../compare.ts";
 
 /**
- * The whole talk as one strip: where I spoke, where I went quiet and where each um landed.
+ * The whole talk as one strip: where I spoke, where no words were heard and where each um landed.
  * `scaleSeconds` lets two tries share one scale.
  */
 export function Timeline({ talk, scaleSeconds }: { talk: TalkResult; scaleSeconds?: number }) {
@@ -46,7 +46,7 @@ export function TimelineKey() {
         <span aria-hidden="true" className="h-4 w-1.5 bg-um" /> um or uh
       </li>
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="h-0.5 w-4 bg-line" /> quiet
+        <span aria-hidden="true" className="h-0.5 w-4 bg-line" /> no words heard
       </li>
     </ul>
   );

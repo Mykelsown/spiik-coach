@@ -27,6 +27,8 @@ export const PACE_WITHIN = [
 ] as const;
 
 export const LONG_PAUSE_SECONDS = 3;
+/** From here up, a gap inside a sentence is shown on the page as an empty space. */
+export const EMPTY_SPACE_SECONDS = 0.5;
 export const FEWEST_WORDS_FOR_PACE = 5;
 
 /**

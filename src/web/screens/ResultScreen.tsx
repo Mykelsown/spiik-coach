@@ -1,3 +1,4 @@
+import { emptySpaces } from "../../scoring/words.ts";
 import type { TalkResult } from "../../shared/types.ts";
 import { countFillers } from "../compare.ts";
 import { MeasureRow } from "../components/MeasureRow.tsx";
@@ -19,6 +20,11 @@ export function ResultScreen({ result, onAgain }: { result: TalkResult; onAgain:
           {fillers === 0 ? "What you said" : `What you said, with ${fillers} marked`}
         </h2>
         <Transcript words={result.words} />
+        {emptySpaces(result.words).some((space) => space !== null) && (
+          <p className="mt-3 text-sm text-muted">
+            A dashed box is an empty space: I heard no words there. It doesn't count as an um.
+          </p>
+        )}
         {result.words.some((word) => word.filler === "soft") && (
           <p className="mt-3 text-sm text-muted">
             Dotted words can be fillers too. They don't change your score.

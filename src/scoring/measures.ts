@@ -7,7 +7,7 @@ import {
   PAUSES_UP_TO,
   TARGETS,
 } from "./targets.ts";
-import { cleanWord, isHardFiller } from "./words.ts";
+import { cleanWord, isHardFiller, SENTENCE_END } from "./words.ts";
 
 export type Score = 1 | 2 | 3 | 4 | 5;
 export type MeasureKey = "fillers" | "pace" | "pauses" | "clarity";
@@ -20,8 +20,6 @@ export type Measure = {
   note?: string;
 };
 type TimedWord = { text: string; start: number; end: number };
-
-const SENTENCE_END = /[.?!।]["'”’)]*$/u;
 
 function upTo(rows: readonly { score: Score; max: number }[], value: number): Score {
   return rows.find((row) => value <= row.max)?.score ?? 1;

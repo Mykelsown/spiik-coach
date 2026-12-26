@@ -1,3 +1,7 @@
+import { EMPTY_SPACE_SECONDS } from "./targets.ts";
+
+export const SENTENCE_END = /[.?!।]["'”’)]*$/u;
+
 const HARD_FILLERS = new Set("um umm uh uhh uhm erm er ah ahh hmm hm mm mhm".split(" "));
 const SOFT_FILLERS = new Set(["like", "basically", "literally", "actually"]);
 const SOFT_PHRASES = new Set(["you know", "i mean", "sort of", "kind of"]);
@@ -31,4 +35,20 @@ export function withoutFillers(words: { text: string }[]): string {
     .filter((word) => !isHardFiller(word.text))
     .map((word) => word.text)
     .join(" ");
+}
+
+/**
+ * For each word, the seconds of empty space before it, or null when there is none worth showing.
+ * Empty means no words were heard. It can be silence or a sound Saaras left out, and I can't tell
+ * which, so it is shown as it is and never counted as a filler.
+ */
+export function emptySpaces(
+  words: { text: string; start: number; end: number }[],
+): (number | null)[] {
+  return words.map((word, i) => {
+    const before = words[i - 1];
+    if (!before || SENTENCE_END.test(before.text)) return null;
+    const gap = word.start - before.end;
+    return gap >= EMPTY_SPACE_SECONDS - 1e-6 ? gap : null;
+  });
 }
