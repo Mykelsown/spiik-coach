@@ -36,13 +36,13 @@ npm start
 
 ## Which Sarvam product does what
 
-| Product                | Job in Spiik                                               | Where                       | Status                              |
-| ---------------------- | ---------------------------------------------------------- | --------------------------- | ----------------------------------- |
-| Saaras v4, `translate` | Turns my Hindi idea into English text                      | `src/server/sarvam/real.ts` | Built, first real run still to come |
-| Saaras v4, `verbatim`  | Transcribes my English talk, ums included, with word times | `src/server/sarvam/real.ts` | Built, first real run still to come |
-| Sarvam 105B            | Writes the English talk and the tip                        |                             | Not connected yet                   |
-| Sarvam Prism           | Scores clarity                                             |                             | Not connected yet                   |
-| Bulbul v4 Flash        | Reads the tip aloud in Hindi                               |                             | Not connected yet                   |
+| Product                | Job in Spiik                                               | Where                       | Status              |
+| ---------------------- | ---------------------------------------------------------- | --------------------------- | ------------------- |
+| Saaras v4, `translate` | Turns my Hindi idea into English text                      | `src/server/sarvam/real.ts` | Works on real calls |
+| Saaras v4, `verbatim`  | Transcribes my English talk, ums included, with word times | `src/server/sarvam/real.ts` | Works on real calls |
+| Sarvam 105B            | Writes the English talk and the tip                        |                             | Not connected yet   |
+| Sarvam Prism           | Scores clarity                                             |                             | Not connected yet   |
+| Bulbul v4 Flash        | Reads the tip aloud in Hindi                               |                             | Not connected yet   |
 
 Until 105B is connected, real mode shows my own translated words split in three, with no tip. Until Prism is, clarity says "Not measured".
 
@@ -53,6 +53,8 @@ Plain code counts filler words, pace and long pauses. Every threshold is in `src
 Sarvam takes 30 seconds of audio at most, and a talk can be 60. The page cuts it into pieces of 25 seconds or less at a quiet moment, and the server moves each word's time by where its piece started.
 
 Recordings stay in memory and are dropped once the result is back.
+
+I tested the filler count on real calls with a computer voice. I have not yet checked it on my own voice against a hand count. Until I do, the page calls it an estimate.
 
 To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `mic-refused` or `too-short`.
 
