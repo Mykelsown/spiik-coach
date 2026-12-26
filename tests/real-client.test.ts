@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createRealClient, plainTalk } from "../src/server/sarvam/real.ts";
+import { createRealClient } from "../src/server/sarvam/real.ts";
 import { scoreTalk } from "../src/server/talk.ts";
 
 function clientAnswering(...answers: Response[]) {
@@ -54,6 +54,7 @@ describe("scoreTalk", () => {
     const { client } = clientAnswering(
       heard("I want um", [word("I", 0.5), word("want", 1), word("um", 19)]),
       heard("to start now.", [word("to", 0.5), word("start", 4), word("now.", 5)]),
+      new Response("{}", { status: 400 }),
     );
     const result = await scoreTalk(client, pieces, "hi-IN", () => {});
     expect(result.coaching).toBeNull();
@@ -70,14 +71,5 @@ describe("scoreTalk", () => {
     await expect(scoreTalk(client, pieces, "hi-IN", () => {})).rejects.toMatchObject({
       kind: "busy",
     });
-  });
-});
-
-describe("plainTalk", () => {
-  it("uses only the speaker's own words, in order", () => {
-    const english = "I want a shop. It is near my college. Phones break often. Give me a room.";
-    const talk = plainTalk(english);
-    expect(talk.close).toBe("Give me a room.");
-    expect(`${talk.opening} ${talk.middle} ${talk.close}`.trim()).toBe(english);
   });
 });

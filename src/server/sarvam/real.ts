@@ -1,8 +1,11 @@
-import type { EnglishTalk, Word } from "../../shared/types.ts";
+import type { Word } from "../../shared/types.ts";
+import { askForJson } from "./chat.ts";
 import type { SarvamClient } from "./client.ts";
+import { coachQuestion } from "./coach.ts";
 import { SarvamError, sarvamPost, type HttpOptions } from "./http.ts";
+import { talkQuestion } from "./make-talk.ts";
 
-/** The calls that arrive in phases 5 and 7. The page shows what is missing instead. */
+/** The calls that are still to come. The page shows what is missing instead. */
 class NotConnected extends Error {
   constructor(product: string) {
     super(`${product} is not connected yet`);
@@ -36,29 +39,6 @@ function readWords(answer: unknown, transcript: string): Word[] {
   return words.map(({ text, start, end }: Word) => ({ text, start, end }));
 }
 
-/**
- * Stands in until Sarvam 105B is connected: the speaker's own translated words, split in three.
- * Nothing in it is made up.
- */
-export function plainTalk(english: string): EnglishTalk {
-  const sentences = english.match(/[^.?!]+[.?!]*/g)?.map((s) => s.trim()) ?? [english];
-  const from = (i: number) => Math.ceil((i * sentences.length) / 3);
-  const part = (i: number) => sentences.slice(from(i), from(i + 1));
-  const cue = (i: number) =>
-    (part(i)[0] ?? "")
-      .split(" ")
-      .slice(0, 5)
-      .join(" ")
-      .replace(/[.,?!]$/, "");
-  return {
-    title: "Your idea in English",
-    opening: part(0).join(" "),
-    middle: part(1).join(" "),
-    close: part(2).join(" "),
-    cues: [cue(0), cue(1), cue(2)],
-  };
-}
-
 export function createRealClient(options: HttpOptions): SarvamClient {
   return {
     async ideaToEnglish(wav, language) {
@@ -85,13 +65,13 @@ export function createRealClient(options: HttpOptions): SarvamClient {
       return { transcript, words: readWords(answer, transcript) };
     },
     async makeTalk(english) {
-      return plainTalk(english);
+      return askForJson(talkQuestion(english), options);
     },
     async scoreClarity() {
       throw new NotConnected("Prism");
     },
-    async coach() {
-      throw new NotConnected("Sarvam 105B");
+    async coach(input) {
+      return askForJson(coachQuestion(input), options);
     },
     async speak() {
       throw new NotConnected("Bulbul");
