@@ -20,6 +20,23 @@ describe("sarvamPost", () => {
     expect(sleep.mock.calls).toEqual([[1000], [2000]]);
   });
 
+  it("tries again when the connection drops halfway through an answer", async () => {
+    const half = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"audios":["'));
+        controller.error(new Error("dropped"));
+      },
+    });
+    const { send } = setup(new Response(half), Response.json({ ok: 1 }));
+    await expect(send()).resolves.toEqual({ ok: 1 });
+  });
+
+  it("does not retry a whole answer that is not JSON", async () => {
+    const { send, fetch } = setup(new Response("<html>"));
+    await expect(send()).rejects.toMatchObject({ kind: "bad-answer" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("follows Retry-After", async () => {
     const { send, sleep } = setup(status(429, { "Retry-After": "3" }), Response.json({}));
     await send();

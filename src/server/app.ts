@@ -16,7 +16,7 @@ import type { SarvamClient } from "./sarvam/client.ts";
 import { createMockClient, isMockScenario, type MockScenario } from "./sarvam/mock.ts";
 import { createRealClient } from "./sarvam/real.ts";
 import { readPieces, scoreTalk } from "./talk.ts";
-import { wavSeconds } from "./wav.ts";
+import { joinWavs, wavSeconds } from "./wav.ts";
 
 // 60 seconds of 16 kHz, 16-bit audio is under 2 MB, and it arrives in at most 4 pieces.
 const upload = multer({
@@ -48,18 +48,21 @@ export function createApp(config: Config, mockWaitMs?: number) {
     res.json({ ok: true, mode: config.mode });
   });
 
-  app.post("/api/idea", upload.single("audio"), async (req, res) => {
+  app.post("/api/idea", upload.array("audio"), async (req, res) => {
     const language = readLanguage(req.body?.language);
-    const audio = req.file;
-    const seconds = audio ? wavSeconds(audio.buffer) : null;
-    if (!language || !audio || seconds === null || seconds > LONGEST_IDEA_SECONDS) {
+    // The page cuts every recording over 25 seconds. An idea still fits in one request, and a
+    // translation needs the whole of it, so its pieces go back together here.
+    const wavs = ((req.files ?? []) as Express.Multer.File[]).map((file) => file.buffer);
+    const seconds = wavs.map(wavSeconds);
+    const total = seconds.reduce<number>((sum, length) => sum + (length ?? Infinity), 0);
+    if (!language || total === 0 || total > LONGEST_IDEA_SECONDS) {
       res.status(400).json({ error: "problem" satisfies ErrorCode });
       return;
     }
     await sendProgress<IdeaStep, IdeaResult>(res, async (step) => {
       const client = clientFor(req);
       step("listening");
-      const { english } = await client.ideaToEnglish(audio.buffer, language);
+      const { english } = await client.ideaToEnglish(joinWavs(wavs), language);
       if (!english.trim()) throw new TalkError("no-speech");
       step("writing");
       return { english, talk: await client.makeTalk(english) };
@@ -92,9 +95,10 @@ export function createApp(config: Config, mockWaitMs?: number) {
 
   const onError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
     if (res.headersSent) return next(error);
-    const tooBig = error instanceof multer.MulterError;
-    console.error(`request refused: ${error instanceof Error ? error.name : "unknown error"}`);
-    res.status(tooBig ? 413 : 500).json({ error: "problem" satisfies ErrorCode });
+    const badUpload = error instanceof multer.MulterError;
+    const reason = badUpload ? error.code : error instanceof Error ? error.name : "unknown error";
+    console.error(`request refused: ${reason}`);
+    res.status(badUpload ? 413 : 500).json({ error: "problem" satisfies ErrorCode });
   };
   app.use(onError);
 

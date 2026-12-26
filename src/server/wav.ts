@@ -18,3 +18,12 @@ export function wavSeconds(wav: Buffer): number | null {
     wav.readUInt32LE(40) === wav.length - HEADER_BYTES;
   return ok ? (wav.length - HEADER_BYTES) / 2 / SAMPLE_RATE : null;
 }
+
+/** Puts the pieces of one recording back into a single WAV. Each must have passed wavSeconds. */
+export function joinWavs(wavs: Buffer[]): Buffer {
+  const audio = Buffer.concat(wavs.map((wav) => wav.subarray(HEADER_BYTES)));
+  const header = Buffer.from(wavs[0]!.subarray(0, HEADER_BYTES));
+  header.writeUInt32LE(36 + audio.length, 4);
+  header.writeUInt32LE(audio.length, 40);
+  return Buffer.concat([header, audio]);
+}

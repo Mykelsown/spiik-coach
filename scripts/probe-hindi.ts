@@ -60,7 +60,11 @@ async function roundTrip(english: string) {
   return { hindi, after: heard.transcript };
 }
 
-const results = await Promise.allSettled(SENTENCES.map(roundTrip));
+// Two at a time, because five voice downloads at once time out on a slow connection.
+const results: PromiseSettledResult<Awaited<ReturnType<typeof roundTrip>>>[] = [];
+for (let i = 0; i < SENTENCES.length; i += 2) {
+  results.push(...(await Promise.allSettled(SENTENCES.slice(i, i + 2).map(roundTrip))));
+}
 results.forEach((result, i) => {
   console.log(`\n${i + 1}. before: ${SENTENCES[i]}`);
   if (result.status === "fulfilled") {

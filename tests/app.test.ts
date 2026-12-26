@@ -77,8 +77,15 @@ describe("the server in mock mode", () => {
     expect((await post("/api/idea", { language: "xx-XX" })).status).toBe(400);
   });
 
+  it("takes an idea over 25 seconds, which the page sends in two pieces", async () => {
+    const { status, lines } = await post("/api/idea", { pieces: [22, 7] });
+    expect(status).toBe(200);
+    expect(lines.at(-1)).toHaveProperty("result");
+  });
+
   it("checks lengths itself, because anyone can skip the page", async () => {
     expect((await post("/api/idea", { pieces: [31] })).status).toBe(400);
+    expect((await post("/api/idea", { pieces: [20, 11] })).status).toBe(400);
     expect((await post("/api/talk", { pieces: [26] })).status).toBe(400);
     expect((await post("/api/talk", { pieces: [25, 25, 11] })).status).toBe(400);
   });

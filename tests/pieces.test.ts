@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { joinPieces } from "../src/server/join.ts";
-import { wavSeconds } from "../src/server/wav.ts";
+import { joinWavs, wavSeconds } from "../src/server/wav.ts";
 import { cutPieces, encodeWav, SAMPLE_RATE } from "../src/web/audio/wav.ts";
 
 /** A steady tone, loud enough to count as speech, with silences where asked. */
@@ -71,6 +71,17 @@ describe("encodeWav", () => {
   it("keeps the loudest values inside 16 bits", async () => {
     const wav = Buffer.from(await encodeWav(new Float32Array([1.5, -1.5])).arrayBuffer());
     expect([wav.readInt16LE(44), wav.readInt16LE(46)]).toEqual([32767, -32768]);
+  });
+});
+
+describe("joinWavs", () => {
+  it("puts cut pieces back together exactly", async () => {
+    const whole = tone(29);
+    const toBuffer = async (samples: Float32Array) =>
+      Buffer.from(await encodeWav(samples).arrayBuffer());
+    const pieces = await Promise.all(cutPieces(whole).map((piece) => toBuffer(piece.samples)));
+    expect(pieces).toHaveLength(2);
+    expect(joinWavs(pieces).equals(await toBuffer(whole))).toBe(true);
   });
 });
 

@@ -62,6 +62,7 @@ export async function sarvamPost(
     const body = makeBody();
     const isForm = body instanceof FormData;
     let res: Response | null = null;
+    let text: string | null = null;
     try {
       res = await doFetch(BASE_URL + path, {
         method: "POST",
@@ -70,24 +71,26 @@ export async function sarvamPost(
           ...(isForm ? {} : { "Content-Type": "application/json" }),
         },
         body: isForm ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(options.timeoutMs ?? 45_000),
+        signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
       });
+      if (res.ok) text = await res.text();
     } catch {
-      // No answer at all: a dropped connection or a timeout. Treated as busy.
+      // No answer, or only half of one: a dropped connection or a timeout. Treated as busy.
     }
 
-    if (res?.ok) {
+    if (res?.ok && text !== null) {
       try {
-        return await res.json();
+        return JSON.parse(text);
       } catch {
         throw new SarvamError("bad-answer", res.status, `${path} did not return JSON`);
       }
     }
 
-    const kind = res ? kindFor(res.status) : "busy";
+    const kind = res && !res.ok ? kindFor(res.status) : "busy";
     const wait = RETRY_WAITS_MS[attempt];
     if (kind !== "busy" || wait === undefined) {
-      const reason = res ? `${res.status} (${await errorCode(res)})` : "no answer";
+      const reason =
+        res && !res.ok ? `${res.status} (${await errorCode(res)})` : "the connection dropped";
       throw new SarvamError(kind, res?.status ?? null, `${path} failed: ${reason}`);
     }
     await sleep(retryAfterMs(res?.headers.get("Retry-After") ?? null) ?? wait);
