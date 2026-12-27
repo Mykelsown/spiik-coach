@@ -9,6 +9,7 @@ describe("loadConfig", () => {
       port: 3000,
       talksPerHour: 5,
       dailyTalkLimit: 200,
+      visitorHeader: null,
     });
   });
 

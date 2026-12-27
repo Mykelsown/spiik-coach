@@ -11,8 +11,10 @@ import type {
   TalkStep,
 } from "../shared/types.ts";
 import type { Config } from "./config.ts";
+import { createLimiter } from "./limits.ts";
 import { sendProgress, TalkError } from "./progress.ts";
 import type { SarvamClient } from "./sarvam/client.ts";
+import { SarvamError } from "./sarvam/http.ts";
 import { createMockClient, isMockScenario, type MockScenario } from "./sarvam/mock.ts";
 import { createRealClient } from "./sarvam/real.ts";
 import { readPieces, scoreTalk } from "./talk.ts";
@@ -39,6 +41,34 @@ export function createApp(config: Config, mockWaitMs?: number) {
   const app = express();
   app.disable("x-powered-by");
 
+  const limiters = { idea: createLimiter(config), talk: createLimiter(config) };
+
+  function visitorOf(req: Request): string {
+    const fromHost = config.visitorHeader && req.get(config.visitorHeader);
+    if (config.visitorHeader && !fromHost) {
+      // Without it, every visitor looks like the host's proxy and they all share one limit.
+      console.error(`no ${config.visitorHeader} header, so visitors share one hourly limit`);
+    }
+    return fromHost || req.socket.remoteAddress || "unknown";
+  }
+
+  /** Runs the work if this visitor has any left. A failure on Sarvam's side is not counted. */
+  async function withinLimits<T>(
+    kind: keyof typeof limiters,
+    req: Request,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    const visitor = visitorOf(req);
+    const refusal = limiters[kind].take(visitor);
+    if (refusal) throw new TalkError(refusal);
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof SarvamError) limiters[kind].giveBack(visitor);
+      throw error;
+    }
+  }
+
   function clientFor(req: Request): SarvamClient {
     if (config.mode === "real" && config.apiKey) return createRealClient({ apiKey: config.apiKey });
     return createMockClient(scenarioFor(req), mockWaitMs);
@@ -59,14 +89,16 @@ export function createApp(config: Config, mockWaitMs?: number) {
       res.status(400).json({ error: "problem" satisfies ErrorCode });
       return;
     }
-    await sendProgress<IdeaStep, IdeaResult>(res, async (step) => {
-      const client = clientFor(req);
-      step("listening");
-      const { english } = await client.ideaToEnglish(joinWavs(wavs), language);
-      if (!english.trim()) throw new TalkError("no-speech");
-      step("writing");
-      return { english, talk: await client.makeTalk(english) };
-    });
+    await sendProgress<IdeaStep, IdeaResult>(res, (step) =>
+      withinLimits("idea", req, async () => {
+        const client = clientFor(req);
+        step("listening");
+        const { english } = await client.ideaToEnglish(joinWavs(wavs), language);
+        if (!english.trim()) throw new TalkError("no-speech");
+        step("writing");
+        return { english, talk: await client.makeTalk(english) };
+      }),
+    );
   });
 
   app.post("/api/talk", upload.array("audio"), async (req, res) => {
@@ -81,7 +113,7 @@ export function createApp(config: Config, mockWaitMs?: number) {
       return;
     }
     await sendProgress<TalkStep, TalkResult>(res, (step) =>
-      scoreTalk(clientFor(req), pieces, language, step),
+      withinLimits("talk", req, () => scoreTalk(clientFor(req), pieces, language, step)),
     );
   });
 

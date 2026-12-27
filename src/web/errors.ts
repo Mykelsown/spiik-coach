@@ -46,6 +46,12 @@ export const PROBLEMS: Record<ErrorCode, Problem> = {
     next: "resend",
     button: "Try again",
   },
+  "daily-limit": {
+    title: "Spiik is full for today",
+    body: "There's a limit on talks each day, and today's is used up. Please come back tomorrow.",
+    next: "resend",
+    button: "Try again",
+  },
   offline: {
     title: "The connection dropped",
     body: "Your recording is still here. Check your internet, then send it again.",

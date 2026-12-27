@@ -53,6 +53,7 @@ export type ErrorCode =
   | "busy"
   | "no-credits"
   | "limit"
+  | "daily-limit"
   | "offline"
   | "problem";
 

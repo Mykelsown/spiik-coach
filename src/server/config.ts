@@ -4,6 +4,8 @@ export type Config = {
   port: number;
   talksPerHour: number;
   dailyTalkLimit: number;
+  /** The header a host puts the visitor's address in. Null when there is no proxy in front. */
+  visitorHeader: string | null;
 };
 
 function wholeNumber(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
@@ -28,5 +30,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     port: wholeNumber(env, "PORT", 3000),
     talksPerHour: wholeNumber(env, "TALKS_PER_HOUR", 5),
     dailyTalkLimit: wholeNumber(env, "DAILY_TALK_LIMIT", 200),
+    visitorHeader: env.VISITOR_HEADER?.trim().toLowerCase() || null,
   };
 }

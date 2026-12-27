@@ -42,7 +42,7 @@ async function post<Step, Result>(
     if (scenario === "offline") throw new Error("mock: offline");
     const headers: Record<string, string> = scenario ? { "X-Mock-Scenario": scenario } : {};
     const res = await fetch(path, { method: "POST", body: form, headers });
-    if (scenario === "limit") throw new ApiError("limit");
+    if (scenario === "limit" || scenario === "daily-limit") throw new ApiError(scenario);
     if (!res.ok || !res.body) {
       const answer = (await res.json().catch(() => null)) as { error?: ErrorCode } | null;
       throw new ApiError(answer?.error ?? "problem");

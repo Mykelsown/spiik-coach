@@ -9,7 +9,7 @@ let server: Server;
 let base: string;
 
 beforeAll(async () => {
-  server = createApp(loadConfig({}), 0).listen(0);
+  server = createApp(loadConfig({ TALKS_PER_HOUR: "100" }), 0).listen(0);
   await new Promise((done) => server.once("listening", done));
   base = `http://localhost:${(server.address() as AddressInfo).port}`;
 });

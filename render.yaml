@@ -1,0 +1,22 @@
+# How Render builds and runs Spiik. SARVAM_API_KEY is typed into Render, never into this file.
+services:
+  - type: web
+    name: spiik-coach
+    runtime: node
+    plan: free
+    region: singapore # the closest one to Sarvam, in India. It can't be changed later.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off" # a push never changes the live link until I press deploy
+    envVars:
+      - key: SARVAM_MODE
+        value: real
+      - key: SARVAM_API_KEY
+        sync: false # Render asks me for it
+      - key: TALKS_PER_HOUR
+        value: "5"
+      - key: DAILY_TALK_LIMIT
+        value: "100"
+      - key: VISITOR_HEADER
+        value: cf-connecting-ip
