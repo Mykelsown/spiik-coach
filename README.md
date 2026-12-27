@@ -42,7 +42,7 @@ npm start
 2. Type in `SARVAM_API_KEY` when Render asks for it. It never goes in the repo.
 3. Deploy, then open the link Render gives you.
 
-A push doesn't change the live link. I press deploy in Render when I want that.
+A push doesn't change the live link, unless it edits `render.yaml`. I press deploy in Render when I want that.
 
 The free plan sleeps after 15 minutes with no visitors, so the next visit takes longer to load.
 

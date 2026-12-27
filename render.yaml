@@ -8,7 +8,7 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeployTrigger: "off" # a push never changes the live link until I press deploy
+    autoDeployTrigger: "off" # I press deploy myself. Only a change to this file redeploys on push.
     envVars:
       - key: SARVAM_MODE
         value: real
