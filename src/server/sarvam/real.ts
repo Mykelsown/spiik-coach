@@ -1,11 +1,12 @@
 import type { Word } from "../../shared/types.ts";
 import { askForJson } from "./chat.ts";
+import { askForClarity } from "./clarity.ts";
 import type { SarvamClient } from "./client.ts";
 import { coachQuestion } from "./coach.ts";
 import { SarvamError, sarvamPost, type HttpOptions } from "./http.ts";
 import { talkQuestion } from "./make-talk.ts";
 
-/** The calls that are still to come. The page shows what is missing instead. */
+/** For a call that is still to come. The page shows what is missing instead. */
 class NotConnected extends Error {
   constructor(product: string) {
     super(`${product} is not connected yet`);
@@ -67,8 +68,8 @@ export function createRealClient(options: HttpOptions): SarvamClient {
     async makeTalk(english) {
       return askForJson(talkQuestion(english), options);
     },
-    async scoreClarity() {
-      throw new NotConnected("Prism");
+    async scoreClarity(cleanTranscript) {
+      return askForClarity(cleanTranscript, options);
     },
     async coach(input) {
       return askForJson(coachQuestion(input), options);

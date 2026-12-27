@@ -41,10 +41,12 @@ npm start
 | Saaras v4, `translate` | Turns my Hindi idea into English text                           | `src/server/sarvam/real.ts`                             | Works on real calls |
 | Saaras v4, `verbatim`  | Transcribes my English talk, ums included, with word times      | `src/server/sarvam/real.ts`                             | Works on real calls |
 | Sarvam 105B            | Writes the English talk, and words the tip in Hindi and English | `src/server/sarvam/chat.ts`, `make-talk.ts`, `coach.ts` | Works on real calls |
-| Sarvam Prism           | Scores clarity                                                  |                                                         | Not connected yet   |
+| Sarvam Prism           | Scores clarity from 1 to 5                                      | `src/server/sarvam/clarity.ts`                          | Works on real calls |
 | Bulbul v4 Flash        | Reads the tip aloud in Hindi                                    |                                                         | Not connected yet   |
 
-Until Prism is connected, clarity says "Not measured" in real mode.
+Prism reads the transcript with the fillers taken out and picks one of five levels, from "I can't tell what the point is" to "One clear point, easy to repeat to someone else". If that call fails, clarity says "Not measured" and the other three measures still show.
+
+Only Bulbul is still missing, so the tip is text for now.
 
 My code chooses what the tip is about and what it advises. 105B only puts it into words. My code also refuses a talk that is much longer than the idea it came from, because the model sometimes filled out a short idea with things I never said. That makes made-up lines rarer, but it can't rule them out.
 
