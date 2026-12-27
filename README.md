@@ -34,6 +34,22 @@ npm run build
 npm start
 ```
 
+## Put it online
+
+`render.yaml` holds the setup for [Render](https://render.com), on its free plan.
+
+1. In Render, make a new Blueprint and connect this repo.
+2. Type in `SARVAM_API_KEY` when Render asks for it. It never goes in the repo.
+3. Deploy, then open the link Render gives you.
+
+A push doesn't change the live link. I press deploy in Render when I want that.
+
+The free plan sleeps after 15 minutes with no visitors, so the next visit takes longer to load.
+
+### Limits
+
+Each visitor gets 5 ideas and 5 talks an hour, and the live link takes 100 of each a day. The server counts them, because every one spends my credits. To count per visitor, it keeps their address in memory for about an hour. The counts start again whenever the server restarts or wakes up. On my own computer the hourly limit is 60, set in `.env`.
+
 ## Which Sarvam product does what
 
 | Product                | Job in Spiik                                                    | Where                                                   | Status              |
@@ -62,7 +78,7 @@ The filler count can be too low. In real calls with two computer-voice clips, ea
 
 The transcript shows a gap of half a second or more inside a sentence as a dashed box with its length. That means no words were heard there. I don't guess that it was an um, and it never adds to the filler count. A gap of 3 seconds or more still counts as a long pause.
 
-To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `mic-refused` or `too-short`.
+To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `daily-limit`, `mic-refused` or `too-short`.
 
 ## Check it
 
