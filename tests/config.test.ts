@@ -10,6 +10,8 @@ describe("loadConfig", () => {
       talksPerHour: 5,
       dailyTalkLimit: 200,
       visitorHeader: null,
+      publicUrl: null,
+      keepAwakeUntil: null,
     });
   });
 
@@ -22,5 +24,6 @@ describe("loadConfig", () => {
   it("refuses an unknown mode and a limit that is not a whole number", () => {
     expect(() => loadConfig({ SARVAM_MODE: "live" })).toThrow(/mock or real/);
     expect(() => loadConfig({ TALKS_PER_HOUR: "0" })).toThrow(/TALKS_PER_HOUR/);
+    expect(() => loadConfig({ KEEP_AWAKE_UNTIL: "soon" })).toThrow(/KEEP_AWAKE_UNTIL/);
   });
 });

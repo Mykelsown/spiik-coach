@@ -20,3 +20,5 @@ services:
         value: "100"
       - key: VISITOR_HEADER
         value: cf-connecting-ip
+      - key: KEEP_AWAKE_UNTIL # the server pings itself until then, so it doesn't sleep
+        value: "2027-01-15"

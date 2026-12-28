@@ -4,7 +4,7 @@ Spiik is a speaking coach that starts in the language you think in. I built it f
 
 I say my idea in Hindi, get a short English talk made from it, say that talk aloud, and see how I spoke: filler words, pace, long pauses and clarity.
 
-**Try it: https://spiik-coach.onrender.com** (the first visit can take a minute to load, because the server sleeps when nobody is using it)
+**Try it: https://spiik-coach.onrender.com** (if the server has gone to sleep, the first visit can take a minute to load)
 
 This is my entry for the Sarvam Year-End Hackathon. It is a work in progress.
 
@@ -46,7 +46,7 @@ npm start
 
 A push doesn't change the live link, unless it edits `render.yaml`. I press deploy in Render when I want that.
 
-The free plan sleeps after 15 minutes with no visitors, so the next visit can take a minute to load.
+The free plan sleeps after 15 minutes with no visitors, and waking up takes about a minute. To avoid that, the server asks for its own address every 10 minutes until the date in `KEEP_AWAKE_UNTIL`. I gave it an end date because Render shares 750 free hours a month between all my free services, and one that never sleeps uses nearly all of them.
 
 ### Limits
 
