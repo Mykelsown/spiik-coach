@@ -83,3 +83,13 @@ export function sendTalk(
   recording.pieces.forEach((piece, i) => form.append("audio", piece.wav, `talk-${i}.wav`));
   return post("/api/talk", form, mockScenario() ?? (tryNumber > 1 ? "second" : null), onStep);
 }
+
+/** The spoken tip, or null when the server no longer has it. */
+export async function fetchTipVoice(talkId: string, signal: AbortSignal): Promise<Blob | null> {
+  const scenario = mockScenario();
+  const headers: Record<string, string> = scenario ? { "X-Mock-Scenario": scenario } : {};
+  const res = await fetch(`/api/talk/${talkId}/tip-audio`, { headers, signal });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("no voice");
+  return res.blob();
+}

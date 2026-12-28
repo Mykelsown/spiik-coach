@@ -12,6 +12,7 @@ import type { Language, TalkResult, TalkStep } from "../shared/types.ts";
 import { joinPieces } from "./join.ts";
 import { TalkError } from "./progress.ts";
 import type { SarvamClient } from "./sarvam/client.ts";
+import { SarvamError } from "./sarvam/http.ts";
 import { wavSeconds } from "./wav.ts";
 
 export type TalkPiece = { wav: Buffer; start: number; seconds: number };
@@ -54,7 +55,7 @@ async function orNull<T>(work: Promise<T>): Promise<T | null> {
   try {
     return await work;
   } catch (error) {
-    const known = error instanceof Error && ["SarvamError", "NotConnected"].includes(error.name);
+    const known = error instanceof SarvamError;
     console.error(`left out of the result: ${known ? error.message : "unknown error"}`);
     return null;
   }

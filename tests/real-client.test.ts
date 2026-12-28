@@ -43,6 +43,29 @@ describe("the real Saaras calls", () => {
   });
 });
 
+describe("the real Bulbul call", () => {
+  it("sends the tip with the model and the voice, and returns the mp3", async () => {
+    const { client, fetch } = clientAnswering(Response.json({ audios: ["bXAz"] }));
+    expect(await client.speak("नमस्ते", "hi-IN")).toEqual({
+      audioBase64: "bXAz",
+      mime: "audio/mpeg",
+    });
+    expect(JSON.parse(String(fetch.mock.calls[0]![1]!.body))).toEqual({
+      text: "नमस्ते",
+      language_code: "hi-IN",
+      model: "bulbul:v4-flash",
+      speaker: "roopa_hi_companion",
+      output_audio_codec: "mp3",
+      speech_sample_rate: 24000,
+    });
+  });
+
+  it("does not accept an answer with no audio", async () => {
+    const { client } = clientAnswering(Response.json({ audios: [] }));
+    await expect(client.speak("नमस्ते", "hi-IN")).rejects.toMatchObject({ kind: "bad-answer" });
+  });
+});
+
 describe("scoreTalk", () => {
   const pieces = [
     { wav, start: 0, seconds: 20 },

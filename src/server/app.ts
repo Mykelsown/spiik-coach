@@ -12,12 +12,13 @@ import type {
 } from "../shared/types.ts";
 import type { Config } from "./config.ts";
 import { createLimiter } from "./limits.ts";
-import { sendProgress, TalkError } from "./progress.ts";
+import { errorCodeFor, sendProgress, TalkError } from "./progress.ts";
 import type { SarvamClient } from "./sarvam/client.ts";
 import { SarvamError } from "./sarvam/http.ts";
 import { createMockClient, isMockScenario, type MockScenario } from "./sarvam/mock.ts";
 import { createRealClient } from "./sarvam/real.ts";
 import { readPieces, scoreTalk } from "./talk.ts";
+import { createTipStore } from "./tips.ts";
 import { joinWavs, wavSeconds } from "./wav.ts";
 
 // 60 seconds of 16 kHz, 16-bit audio is under 2 MB, and it arrives in at most 4 pieces.
@@ -42,6 +43,8 @@ export function createApp(config: Config, mockWaitMs?: number) {
   app.disable("x-powered-by");
 
   const limiters = { idea: createLimiter(config), talk: createLimiter(config) };
+
+  const tips = createTipStore();
 
   function visitorOf(req: Request): string {
     const fromHost = config.visitorHeader && req.get(config.visitorHeader);
@@ -113,8 +116,26 @@ export function createApp(config: Config, mockWaitMs?: number) {
       return;
     }
     await sendProgress<TalkStep, TalkResult>(res, (step) =>
-      withinLimits("talk", req, () => scoreTalk(clientFor(req), pieces, language, step)),
+      withinLimits("talk", req, async () => {
+        const result = await scoreTalk(clientFor(req), pieces, language, step);
+        if (result.coaching) tips.add(result.id, result.coaching.tipLocal, language);
+        return result;
+      }),
     );
+  });
+
+  // No limit of its own: a tip needs a talk, talks are limited, and each tip is voiced once.
+  app.get("/api/talk/:id/tip-audio", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const voice = await tips.voice(req.params.id, clientFor(req));
+      if (voice) res.type(voice.mime).send(voice.audio);
+      else res.status(404).json({ error: "problem" satisfies ErrorCode });
+    } catch (error) {
+      const known = error instanceof SarvamError;
+      console.error(`tip voice failed: ${known ? error.message : "unknown error"}`);
+      res.status(502).json({ error: errorCodeFor(error) });
+    }
   });
 
   app.use("/api", (_req, res) => {

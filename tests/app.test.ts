@@ -93,4 +93,22 @@ describe("the server in mock mode", () => {
   it("refuses pieces whose start times do not add up", async () => {
     expect((await post("/api/talk", { pieces: [20, 20], starts: [0, 0] })).status).toBe(400);
   });
+
+  it("reads a tip aloud by its talk's id, and nothing else", async () => {
+    const { lines } = await post("/api/talk");
+    const res = await fetch(`${base}/api/talk/${lines.at(-1).result.id}/tip-audio`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("audio/wav");
+    expect((await res.arrayBuffer()).byteLength).toBeGreaterThan(44);
+    expect((await fetch(`${base}/api/talk/made-up/tip-audio?text=hello`)).status).toBe(404);
+  });
+
+  it("says so when the voice fails", async () => {
+    const { lines } = await post("/api/talk");
+    const res = await fetch(`${base}/api/talk/${lines.at(-1).result.id}/tip-audio`, {
+      headers: { "X-Mock-Scenario": "no-voice" },
+    });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "busy" });
+  });
 });

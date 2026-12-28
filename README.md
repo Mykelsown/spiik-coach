@@ -60,11 +60,11 @@ Each visitor gets 5 ideas and 5 talks an hour, and the live link takes 100 of ea
 | Saaras v4, `verbatim`  | Transcribes my English talk, ums included, with word times      | `src/server/sarvam/real.ts`                             | Works on real calls |
 | Sarvam 105B            | Writes the English talk, and words the tip in Hindi and English | `src/server/sarvam/chat.ts`, `make-talk.ts`, `coach.ts` | Works on real calls |
 | Sarvam Prism           | Scores clarity from 1 to 5                                      | `src/server/sarvam/clarity.ts`                          | Works on real calls |
-| Bulbul v4 Flash        | Reads the tip aloud in Hindi                                    |                                                         | Not connected yet   |
+| Bulbul v4 Flash        | Reads the tip aloud in Hindi                                    | `src/server/sarvam/real.ts`, `src/server/tips.ts`       | Works on real calls |
 
 Prism reads the transcript with the fillers taken out and picks one of five levels, from "I can't tell what the point is" to "One clear point, easy to repeat to someone else". If that call fails, clarity says "Not measured" and the other three measures still show.
 
-Only Bulbul is still missing, so the tip is text for now.
+Bulbul only speaks when someone taps the button, because each voice costs credits. The page asks for a tip by its id and can't send any text, so nobody can use my key as a free voice service. The server makes each voice once and forgets it, and the tip, after 10 minutes. In mock mode the button plays a second of silence.
 
 My code chooses what the tip is about and what it advises. 105B only puts it into words. My code also refuses a talk that is much longer than the idea it came from, because the model sometimes filled out a short idea with things I never said. That makes made-up lines rarer, but it can't rule them out.
 
@@ -80,7 +80,7 @@ The filler count can be too low. In real calls with two computer-voice clips, ea
 
 The transcript shows a gap of half a second or more inside a sentence as a dashed box with its length. That means no words were heard there. I don't guess that it was an um, and it never adds to the filler count. A gap of 3 seconds or more still counts as a long pause.
 
-To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `daily-limit`, `mic-refused` or `too-short`.
+To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `daily-limit`, `mic-refused`, `too-short` or `no-voice`.
 
 ## Check it
 

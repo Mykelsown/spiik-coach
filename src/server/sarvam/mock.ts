@@ -11,6 +11,7 @@ export const MOCK_SCENARIOS = [
   "no-credits",
   "no-speech",
   "no-english",
+  "no-voice",
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 
@@ -127,6 +128,7 @@ export function createMockClient(scenario: MockScenario = "first", waitMs = 900)
     },
     async speak() {
       await wait();
+      if (scenario === "no-voice") throw new SarvamError("busy", 503, "mock: no voice");
       // Silence. The mock has no voice, and a fake one would sound like a bug.
       return { audioBase64: silentWav(1).toString("base64"), mime: "audio/wav" };
     },

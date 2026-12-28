@@ -3,6 +3,7 @@ import type { TalkResult } from "../../shared/types.ts";
 import { countFillers } from "../compare.ts";
 import { MeasureRow } from "../components/MeasureRow.tsx";
 import { Timeline, TimelineKey } from "../components/Timeline.tsx";
+import { TipVoice } from "../components/TipVoice.tsx";
 import { Transcript } from "../components/Transcript.tsx";
 import { Actions, Bilingual, MainButton, Screen } from "../components/ui.tsx";
 
@@ -49,7 +50,7 @@ export function ResultScreen({ result, onAgain }: { result: TalkResult; onAgain:
   );
 }
 
-export function Coaching({ result: { coaching, drill } }: { result: TalkResult }) {
+export function Coaching({ result: { id, coaching, drill } }: { result: TalkResult }) {
   return (
     <div className="rounded-2xl bg-ink p-5 text-white">
       <h2 className="font-bold text-marigold">Your next thing to work on</h2>
@@ -59,6 +60,7 @@ export function Coaching({ result: { coaching, drill } }: { result: TalkResult }
             {coaching.tipLocal}
           </p>
           <p className="mt-1 text-white/85">{coaching.tipEnglish}</p>
+          <TipVoice key={id} talkId={id} />
         </>
       ) : (
         <p className="mt-2 text-white/85">
