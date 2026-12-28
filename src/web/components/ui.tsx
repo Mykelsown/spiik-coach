@@ -1,34 +1,31 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 /** One screen, one job. The heading takes focus so screen readers announce the change. */
-export function Screen({ title, children }: { title: ReactNode; children: ReactNode }) {
+export function Title({ children }: { children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <section className="flex flex-1 flex-col gap-6">
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="text-[1.75rem] leading-tight font-bold text-balance"
-      >
-        {title}
-      </h1>
+    <h1 ref={heading} tabIndex={-1} className="title">
       {children}
-    </section>
+    </h1>
+  );
+}
+
+/** One column on phones and tablets, two on a laptop. */
+export function Split({ left, right }: { left: ReactNode; right: ReactNode }) {
+  return (
+    <div className="flex flex-1 flex-col gap-8 lg:grid lg:flex-none lg:grid-cols-2 lg:gap-16 lg:pt-10 lg:pb-16">
+      <div className="column flex flex-col gap-4">{left}</div>
+      <div className="column flex flex-1 flex-col gap-6">{right}</div>
+    </div>
   );
 }
 
 export function MainButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className="min-h-14 w-full rounded-full bg-marigold px-6 py-3 text-lg font-bold text-ink transition-colors hover:bg-marigold-deep disabled:bg-line"
-    />
-  );
+  return <button type="button" {...props} className="main-button" />;
 }
 
 export function QuietButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -36,24 +33,12 @@ export function QuietButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
     <button
       type="button"
       {...props}
-      className="min-h-11 self-center px-3 py-2 font-semibold text-leaf underline underline-offset-4 hover:text-ink"
+      className="min-h-11 self-start py-2 font-semibold underline decoration-2 underline-offset-[6px] hover:decoration-4"
     />
   );
 }
 
 /** Keeps the main button at the bottom of the screen, near the thumb. */
 export function Actions({ children }: { children: ReactNode }) {
-  return <div className="mt-auto flex flex-col gap-2 pt-4">{children}</div>;
-}
-
-/** Text in the speaker's language, always with its English beside it. */
-export function Bilingual({ local, english }: { local: string; english: string }) {
-  return (
-    <div>
-      <p lang="hi" className="text-xl leading-relaxed font-semibold">
-        {local}
-      </p>
-      <p className="mt-1 text-muted">{english}</p>
-    </div>
-  );
+  return <div className="actions">{children}</div>;
 }

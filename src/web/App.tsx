@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { EnglishTalk, ErrorCode, IdeaStep, TalkResult, TalkStep } from "../shared/types.ts";
 import { ApiError, sendIdea, sendTalk } from "./api.ts";
 import type { Recording } from "./audio/recording.ts";
+import { Logo } from "./components/Logo.tsx";
 import { CompareScreen } from "./screens/CompareScreen.tsx";
 import { IdeaScreen } from "./screens/IdeaScreen.tsx";
 import { LanguageScreen } from "./screens/LanguageScreen.tsx";
@@ -30,12 +31,55 @@ const TALK_STEPS: StepText<TalkStep> = [
   { step: "coaching", text: "Choosing one tip for you" },
 ];
 
+/** Yellow behind Hindi, blue behind English, white for the results. */
+type Ground = "hindi" | "english" | "paper";
+const GROUND_COLORS: Record<Ground, string> = {
+  hindi: "#ffc933",
+  english: "#bcd9ff",
+  paper: "#ffffff",
+};
+
+function groundOf(view: View): Ground {
+  switch (view.name) {
+    case "language":
+    case "idea":
+      return "hindi";
+    case "idea-working":
+      return view.step === "writing" ? "english" : "hindi";
+    case "problem":
+      return view.from === "idea" ? "hindi" : "english";
+    case "result":
+      return "paper";
+    default:
+      return "english";
+  }
+}
+
+const STAGES = ["Your idea", "Your talk", "Say it", "How you sounded"];
+
+function stageOf(view: View): number | null {
+  if (view.name === "language") return null;
+  if (view.name === "problem") return view.from === "idea" ? 0 : 2;
+  if (view.name === "idea" || view.name === "idea-working") return 0;
+  if (view.name === "talk") return 1;
+  return view.name === "result" ? 3 : 2;
+}
+
 const codeOf = (error: unknown): ErrorCode => (error instanceof ApiError ? error.code : "problem");
 
 export function App() {
   const [view, setView] = useState<View>({ name: "language" });
   const [talk, setTalk] = useState<EnglishTalk | null>(null);
   const [results, setResults] = useState<TalkResult[]>([]);
+
+  const ground = groundOf(view);
+  const stage = stageOf(view);
+  useEffect(() => {
+    document.documentElement.dataset.ground = ground;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", GROUND_COLORS[ground]);
+  }, [ground]);
 
   function restart() {
     setTalk(null);
@@ -82,7 +126,12 @@ export function App() {
         );
       case "idea-working":
         return (
-          <WorkingScreen title="Turning it into English" steps={IDEA_STEPS} current={view.step} />
+          <WorkingScreen
+            title="Turning it into English"
+            steps={IDEA_STEPS}
+            current={view.step}
+            hangs={ground === "hindi"}
+          />
         );
       case "talk":
         return (
@@ -106,7 +155,9 @@ export function App() {
           )
         );
       case "speak-working":
-        return <WorkingScreen title="Well done" steps={TALK_STEPS} current={view.step} />;
+        return (
+          <WorkingScreen title="Well done" steps={TALK_STEPS} current={view.step} hangs={false} />
+        );
       case "result": {
         const [first, latest] = [results[0], results.at(-1)];
         if (!first || !latest) return null;
@@ -136,8 +187,15 @@ export function App() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 pt-5 pb-8">
-      <p className="text-lg font-bold text-leaf">Spiik</p>
+    <main className="page flex min-h-dvh flex-col">
+      <header className="relative z-10 flex items-center justify-between gap-4 pt-4 pb-6">
+        <Logo />
+        {stage !== null && (
+          <p className="text-base font-semibold">
+            {STAGES[stage]}, {stage + 1} of {STAGES.length}
+          </p>
+        )}
+      </header>
       {/* A new key per screen, so each one starts fresh and its heading takes focus. */}
       <div key={`${view.name}-${results.length}`} className="flex flex-1 flex-col">
         {screen()}

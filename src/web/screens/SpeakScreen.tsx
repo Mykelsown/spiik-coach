@@ -3,7 +3,7 @@ import type { EnglishTalk, ErrorCode } from "../../shared/types.ts";
 import type { Recording } from "../audio/recording.ts";
 import { useRecorder } from "../audio/useRecorder.ts";
 import { RecorderPanel } from "../components/RecorderPanel.tsx";
-import { QuietButton, Screen } from "../components/ui.tsx";
+import { QuietButton, Split, Title } from "../components/ui.tsx";
 
 const MIN_SECONDS = 10;
 const MAX_SECONDS = 60;
@@ -25,34 +25,41 @@ export function SpeakScreen({ talk, tryNumber, onDone, onError }: Props) {
   });
   const [showText, setShowText] = useState(false);
   return (
-    <Screen title={tryNumber > 1 ? "Say it again in English" : "Now say it in English"}>
-      {recorder.status !== "recording" && (
-        <p className="text-muted">
-          You have a minute. Use the cues and find your own words: it doesn't have to match.
-        </p>
-      )}
-      {showText ? (
-        <div className="flex flex-col gap-4 text-lg leading-relaxed">
-          <p>{talk.opening}</p>
-          <p>{talk.middle}</p>
-          <p>{talk.close}</p>
-        </div>
-      ) : (
-        <ol className="flex flex-col gap-5">
-          {talk.cues.filter(Boolean).map((cue) => (
-            <li
-              key={cue}
-              className="border-l-4 border-marigold pl-4 text-[1.7rem] leading-tight font-bold"
-            >
-              {cue}
-            </li>
-          ))}
-        </ol>
-      )}
-      <QuietButton onClick={() => setShowText(!showText)}>
-        {showText ? "Show the cues" : "Show full text"}
-      </QuietButton>
-      <RecorderPanel recorder={recorder} maxSeconds={MAX_SECONDS} startLabel="Start speaking" />
-    </Screen>
+    <Split
+      left={
+        <>
+          <Title>{tryNumber > 1 ? "Say it again in English" : "Now say it in English"}</Title>
+          {/* On a phone the cues need this room once the recording starts. */}
+          <p className={`text-lg ${recorder.status === "recording" ? "max-md:hidden" : ""}`}>
+            You have a minute. Use the cues and find your own words: it doesn't have to match.
+          </p>
+        </>
+      }
+      right={
+        <>
+          {showText ? (
+            <div className="text-[1.25rem] font-medium">
+              {[talk.opening, talk.middle, talk.close].filter(Boolean).map((part) => (
+                <p key={part} className="ruled mb-3">
+                  {part}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <ol className="flex flex-col gap-4 md:gap-8">
+              {talk.cues.filter(Boolean).map((cue) => (
+                <li key={cue} className="stand text-[2rem] md:text-[3.5rem] lg:text-[3rem]">
+                  {cue}
+                </li>
+              ))}
+            </ol>
+          )}
+          <QuietButton onClick={() => setShowText(!showText)}>
+            {showText ? "Show the cues" : "Show full text"}
+          </QuietButton>
+          <RecorderPanel recorder={recorder} maxSeconds={MAX_SECONDS} hangs={false} />
+        </>
+      }
+    />
   );
 }

@@ -23,7 +23,7 @@ function meterLevel(samples: Float32Array): number {
 export function useRecorder({ minSeconds, maxSeconds, onDone, onError }: Options) {
   const [status, setStatus] = useState<Status>("idle");
   const [seconds, setSeconds] = useState(0);
-  const [level, setLevel] = useState(0);
+  const [levels, setLevels] = useState<number[]>([]); // ten a second
   const stopRef = useRef<(() => void) | null>(null);
   const closeRef = useRef<(() => void) | null>(null);
   const gone = useRef(false);
@@ -41,6 +41,7 @@ export function useRecorder({ minSeconds, maxSeconds, onDone, onError }: Options
     if (status !== "idle") return;
     setStatus("starting");
     setSeconds(0);
+    setLevels([]);
 
     // Made inside the tap, because phones only let a tap start audio.
     const context = new AudioContext();
@@ -100,7 +101,8 @@ export function useRecorder({ minSeconds, maxSeconds, onDone, onError }: Options
         const elapsed = (performance.now() - startedAt) / 1000;
         analyser.getFloatTimeDomainData(heard);
         setSeconds(Math.min(elapsed, maxSeconds));
-        setLevel(meterLevel(heard));
+        const level = meterLevel(heard);
+        setLevels((before) => [...before, level]);
         if (elapsed >= maxSeconds) stopRef.current?.();
       }, 100);
     } catch {
@@ -109,5 +111,5 @@ export function useRecorder({ minSeconds, maxSeconds, onDone, onError }: Options
     }
   }
 
-  return { status, seconds, level, start, stop: () => stopRef.current?.() };
+  return { status, seconds, levels, start, stop: () => stopRef.current?.() };
 }

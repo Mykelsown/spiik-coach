@@ -1,28 +1,52 @@
 @import "tailwindcss";
-@import "@fontsource-variable/noto-sans-devanagari";
+@import "@fontsource-variable/anek-devanagari";
 
+/*
+ * The idea behind the design: Hindi letters hang from a line and English letters stand on one, so
+ * one line runs through every screen. Yellow is always Hindi and blue is always English.
+ */
 @theme {
-  --font-sans: "Noto Sans Devanagari Variable", "Noto Sans", system-ui, sans-serif;
-  --color-paper: #eef3f0;
-  --color-card: #ffffff;
-  --color-ink: #12302b;
-  --color-muted: #4a635d;
-  --color-line: #c9d6d0;
-  --color-leaf: #1f6f5c;
-  --color-marigold: #f4b43a;
-  --color-marigold-deep: #e09a12;
-  --color-um: #b3361b;
-  --color-um-soft: #fbe3db;
+  --font-sans: "Anek Devanagari Variable", "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-haldi: #ffc933;
+  --color-sky: #bcd9ff;
+  --color-paper: #ffffff;
+  --color-ink: #2a1036;
+  --color-muted: #553d61;
+  --color-line: #d9d0de;
+  --color-rani: #c2104f; /* only for ums */
+  --color-rani-soft: #fde3ec;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+:root {
+  color-scheme: light;
+  --gutter: clamp(20px, 5vw, 64px);
+  --ground: var(--color-haldi);
+}
+:root[data-ground="english"] {
+  --ground: var(--color-sky);
+}
+:root[data-ground="paper"] {
+  --ground: var(--color-paper);
+}
+
+html {
+  background: var(--ground);
+  color: var(--color-ink);
+  overflow-x: clip;
+  transition: background-color 600ms ease;
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  container-type: inline-size; /* so 100cqw is the window without its scrollbar */
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-leaf);
-  outline-offset: 3px;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 4px;
 }
 
 /* Headings take focus when a screen changes, so screen readers read them. No ring needed. */
@@ -30,9 +54,235 @@ h1:focus {
   outline: none;
 }
 
+@layer components {
+  .page {
+    max-width: calc(1080px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  /* Reaches both edges of the window from inside .page. */
+  .bleed {
+    margin-inline: calc(50% - 50cqw);
+    padding-inline: calc(50cqw - 50%);
+  }
+
+  .title {
+    font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3.5rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /*
+   * One row of Hindi whose own top line carries on to both edges. In Anek at weight 700 that line
+   * is 0.111em thick and its top is 0.641em above the baseline.
+   */
+  .hang,
+  .stand {
+    position: relative;
+    font-weight: 700;
+  }
+  .hang {
+    line-height: 1.4;
+  }
+  .hang::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--gutter));
+    top: 0.219em;
+    height: 0.111em;
+    background: currentColor;
+  }
+
+  /* English, with the line under its last row of letters. */
+  .stand {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .stand::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--gutter));
+    bottom: 0.305em;
+    height: 0.09em;
+    background: currentColor;
+  }
+
+  /* English on ruled paper: the rule sits just under each row's baseline. */
+  .ruled {
+    line-height: 2;
+    background-image: linear-gradient(
+      to bottom,
+      transparent calc(1.16em + 3px),
+      rgb(42 16 54 / 0.28) calc(1.16em + 3px),
+      rgb(42 16 54 / 0.28) calc(1.16em + 4px),
+      transparent calc(1.16em + 4px)
+    );
+    background-size: 100% 2em;
+  }
+
+  /* The main button hangs from the line on Hindi screens and stands on it everywhere else. */
+  .main-button {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 4rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: var(--color-ink);
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 700;
+    transition: background-color 150ms ease;
+  }
+  .main-button::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--gutter));
+    bottom: 0;
+    height: 8px;
+    background: var(--color-ink);
+  }
+  [data-ground="hindi"] .main-button {
+    border-radius: 0 0 1.75rem 1.75rem;
+  }
+  [data-ground="hindi"] .main-button::before {
+    top: 0;
+    bottom: auto;
+  }
+  .main-button:hover {
+    background: #45235a;
+  }
+  .main-button:active > * {
+    transform: translateY(1px);
+  }
+  .main-button:disabled {
+    background: var(--color-muted);
+  }
+
+  /* Stays in reach of the thumb however long the screen is. */
+  .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-top: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 1rem var(--gutter) 0;
+    background: var(--ground);
+    transition: background-color 600ms ease;
+  }
+  [data-ground="hindi"] .actions {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 64rem) {
+    .actions {
+      position: static;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+    .main-button::before,
+    .column .hang::before,
+    .column .stand::after {
+      inset-inline: 0;
+    }
+  }
+}
+
+/* A phone on its side is short, so the time, the voice and the button share one row. */
+@media (max-height: 30rem) and (max-width: 63.99rem) {
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 0.5rem !important;
+  }
+  .actions > * {
+    flex: 1;
+    margin-bottom: 0;
+  }
+  .main-button {
+    min-height: 3.5rem;
+  }
+  .hero {
+    max-width: 55svh;
+  }
+  .main-button::before {
+    display: none;
+  }
+}
+
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 1500ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.arrive {
+  animation: arrive 500ms ease-out both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 10px));
+  }
+}
+
+.reveal {
+  animation: reveal 1600ms cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.murmur {
+  animation: murmur 1100ms ease-in-out infinite alternate;
+}
+@keyframes murmur {
+  from {
+    transform: scaleY(0.18);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* The first screen is both languages at once: stacked on a phone, side by side on a laptop. */
+.home .actions {
+  background: var(--color-sky);
+}
+@media (min-width: 64rem) {
+  :root:has(.home) {
+    background: linear-gradient(90deg, var(--color-haldi) 50%, var(--color-sky) 50%);
+  }
+  .home .actions {
+    background: none;
+  }
+}
+@media (min-width: 64rem) {
+  .home .actions {
+    margin-top: 0;
+    padding-block: 0;
   }
 }

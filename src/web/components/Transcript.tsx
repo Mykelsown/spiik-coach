@@ -5,19 +5,19 @@ import type { TalkWord } from "../../shared/types.ts";
 export function Transcript({ words }: { words: TalkWord[] }) {
   const spaces = emptySpaces(words);
   return (
-    <p className="text-lg leading-9">
+    <p className="text-xl leading-10">
       {words.map((word, i) => (
         <span key={i}>
           {spaces[i] !== null && spaces[i] !== undefined && (
             <>
-              <span className="rounded border border-dashed border-muted px-2 text-sm whitespace-nowrap text-muted">
+              <span className="rounded border-2 border-dashed border-muted px-2 text-base whitespace-nowrap text-muted">
                 <span className="sr-only">empty space, </span>
                 {spaces[i].toFixed(1)} s
               </span>{" "}
             </>
           )}
           {word.filler === "hard" ? (
-            <mark className="rounded bg-um-soft px-1 font-semibold text-um underline decoration-2 underline-offset-4">
+            <mark className="rounded bg-rani-soft px-1 font-bold text-rani underline decoration-2 underline-offset-4">
               {word.text}
             </mark>
           ) : word.filler === "soft" ? (

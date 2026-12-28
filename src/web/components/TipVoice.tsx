@@ -69,12 +69,12 @@ export function TipVoice({ talkId }: { talkId: string }) {
           type="button"
           onClick={() => void onTap()}
           disabled={state === "loading"}
-          className="min-h-11 rounded-full border-2 border-marigold px-5 py-2 font-bold text-marigold transition-colors hover:bg-marigold hover:text-ink focus-visible:outline-white disabled:border-white/40 disabled:bg-transparent disabled:text-white/85"
+          className="min-h-12 rounded-b-3xl border-t-8 border-ink bg-ink px-6 pt-1 pb-3 text-lg font-bold text-white transition-colors hover:border-[#45235a] hover:bg-[#45235a] disabled:border-muted disabled:bg-muted"
         >
           {LABELS[state]}
         </button>
       )}
-      <p role="status" className="text-sm text-white/85">
+      <p role="status" className="text-base">
         {state === "failed" && <span className="mt-2 block">The voice didn't come through.</span>}
         {state === "expired" &&
           "The voice is only kept for 10 minutes. You can still read the tip."}

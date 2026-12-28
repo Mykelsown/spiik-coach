@@ -68,6 +68,12 @@ Bulbul only speaks when someone taps the button, because each voice costs credit
 
 My code chooses what the tip is about and what it advises. 105B only puts it into words. My code also refuses a talk that is much longer than the idea it came from, because the model sometimes filled out a short idea with things I never said. That makes made-up lines rarer, but it can't rule them out.
 
+## How it looks
+
+Hindi letters hang from a line and English letters stand on one, so I drew the whole site on one line. Yellow is always Hindi and blue is always English. In the results, words stand on the line, ums fall through it, and it breaks where no words were heard inside a sentence.
+
+The typeface is Anek, by Ek Type, because it covers both scripts. The colours, the line and the motion are in `src/web/styles.css`. Motion turns off for anyone who asks their device for less of it.
+
 ## How it counts
 
 Plain code counts filler words, pace and long pauses. Every threshold is in `src/scoring/targets.ts`. They are my first guesses, so the page calls them practice targets.
