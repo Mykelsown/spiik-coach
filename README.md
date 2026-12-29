@@ -90,6 +90,12 @@ The transcript shows a gap of half a second or more inside a sentence as a dashe
 
 To see an error screen in mock mode, add one of these to the address: `?mock=busy`, `no-credits`, `no-speech`, `no-english`, `offline`, `limit`, `daily-limit`, `mic-refused`, `too-short` or `no-voice`.
 
+## Where it comes from
+
+The scoring ideas come from an earlier project of mine, also called Spiik. All the code here is new.
+
+I don't speak Hindi, so I tested the translation with clips made by Bulbul. `npm run probe:hindi` runs that test again.
+
 ## Check it
 
 ```bash
