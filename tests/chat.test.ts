@@ -98,6 +98,16 @@ describe("makeTalk", () => {
     expect((await client.makeTalk(idea)).close).toBe("");
   });
 
+  it("puts the speaker's name back when the model leaves it out, and only then", async () => {
+    const named = `Hello, my name is Michael and ${idea}`;
+    const own = { ...talk, opening: "Hello, I am Michael. I want to open a shop." };
+    const { client } = clientAnswering(said(talk), said(own));
+    expect((await client.makeTalk(named)).opening).toBe(
+      "Hello, my name is Michael. I want to open a shop.",
+    );
+    expect((await client.makeTalk(named)).opening).toBe(own.opening);
+  });
+
   it("falls back to the speaker's own words after three wrong answers", async () => {
     const { client, fetch } = clientAnswering(...[1, 2, 3].map(() => said({ title: "wrong" })));
     expect(await client.makeTalk(idea)).toMatchObject({

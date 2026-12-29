@@ -1,7 +1,7 @@
 import type { EnglishTalk } from "../../shared/types.ts";
 import { askForJson, type Question } from "./chat.ts";
 import { SarvamError, type HttpOptions } from "./http.ts";
-import { fromIdea, keepWhatWasSaid, sentencesOf } from "./said.ts";
+import { fromIdea, introductionIn, keepWhatWasSaid, sentencesOf } from "./said.ts";
 
 const MOST_WORDS = 130; // I ask for 110 at most. Past this it no longer fits in a minute.
 
@@ -22,6 +22,7 @@ Rules:
 - Use short everyday words and short sentences that are easy to say aloud.
 - "opening" says what the talk is about. "middle" gives the details. "close" ends it with their own request or next step. Each part is one or more full sentences.
 - If the speaker gave no details, "middle" must be an empty string. If they gave no request or next step, "close" must be an empty string. Never fill a part with a greeting, thanks, a repeat or a remark such as "I am glad to be here" or "Thank you for listening" unless they said it.
+- If the speaker greets people or says their name, "opening" must start with that, such as "Hello, my name is Asha." Never leave their name out.
 - "title" is 3 to 8 words.
 - "cues" are three short reminders, for the opening, the middle and the close in that order. Each is 3 to 6 words, not a full sentence. Use words the speaker said. Repeat the opening's cue for a part that is empty.
 - Write in English only. Reply with compact JSON and nothing after it.
@@ -60,6 +61,9 @@ function readTalk(
     .map((part, i, all) => (all.indexOf(part) < i ? "" : part)); // a repeat adds nothing
   const [first, second, third] = parts;
   if (!first || second === undefined || third === undefined) return null;
+  // The model often drops the speaker's name, so it goes back in here.
+  const intro = introductionIn(idea);
+  const nameIsMissing = intro && !parts.join(" ").includes(intro.name);
   const goodCue = (cue: string) =>
     countWords(cue) >= 2 && countWords(cue) <= 8 && fromIdea(cue, idea);
   const kept = parts.map((part, i) => {
@@ -68,7 +72,7 @@ function readTalk(
   });
   return {
     title: fromIdea(title, idea) ? title : "Your talk",
-    opening: first,
+    opening: nameIsMissing ? `${intro.sentence} ${first}` : first,
     middle: second,
     close: third,
     cues: kept as EnglishTalk["cues"],

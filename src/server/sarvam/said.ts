@@ -34,6 +34,14 @@ export function fromIdea(text: string, idea: string): boolean {
   return found.length >= telling.length / 2;
 }
 
+/** The speaker's introduction, such as "Hello, my name is Michael.", or null if they gave none. */
+export function introductionIn(idea: string): { name: string; sentence: string } | null {
+  const name = /\b[Mm]y name is (\p{Lu}[\p{L}'-]+(?: \p{Lu}[\p{L}'-]+)*)/u.exec(idea)?.[1];
+  if (!name) return null;
+  const greeting = /^\s*(hello|hi|namaste|good (?:morning|afternoon|evening))\b/i.exec(idea)?.[1];
+  return { name, sentence: greeting ? `${greeting}, my name is ${name}.` : `My name is ${name}.` };
+}
+
 export const sentencesOf = (text: string): string[] =>
   text
     .split(/(?<=[.!?])\s+/)

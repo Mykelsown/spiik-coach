@@ -14,10 +14,10 @@ services:
         value: real
       - key: SARVAM_API_KEY
         sync: false # Render asks me for it
-      - key: TALKS_PER_HOUR
-        value: "5"
-      - key: DAILY_TALK_LIMIT
-        value: "100"
+      - key: TALKS_PER_HOUR # raised while I film the demo. Usually 5.
+        value: "1000"
+      - key: DAILY_TALK_LIMIT # raised while I film the demo. Usually 100.
+        value: "1000"
       - key: VISITOR_HEADER
         value: cf-connecting-ip
       - key: KEEP_AWAKE_UNTIL # the server pings itself until then, so it doesn't sleep

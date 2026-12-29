@@ -50,7 +50,7 @@ The free plan sleeps after 15 minutes with no visitors, and waking up takes abou
 
 ### Limits
 
-Each visitor gets 5 ideas and 5 talks an hour, and the live link takes 100 of each a day. The server counts them, because every one spends my credits. To count per visitor, it keeps their address in memory for about an hour. The counts start again whenever the server restarts or wakes up. On my own computer the hourly limit is 60, set in `.env`.
+Each visitor normally gets 5 ideas and 5 talks an hour, and the live link takes 100 of each a day. Both are raised to 1000 while I film the demo. The server counts them, because every one spends my credits. To count per visitor, it keeps their address in memory for about an hour. The counts start again whenever the server restarts or wakes up. On my own computer the hourly limit is 60, set in `.env`.
 
 ## Which Sarvam product does what
 
