@@ -24,10 +24,10 @@ const DRILLS: Record<MeasureKey, Drill> = {
     why: "Your feet keep a steadier beat than your nerves do.",
   },
   pauses: {
-    title: "Link your three cues",
+    title: "Link your cues",
     minutes: 5,
     steps: [
-      "Say your three cues in order until you don't need to look.",
+      "Say your cues in order until you don't need to look.",
       'Add one linking sentence between each pair, like "That\'s why I want to..."',
       "Say the talk again, and use the link whenever you get stuck.",
     ],

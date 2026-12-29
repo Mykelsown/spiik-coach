@@ -3,16 +3,24 @@ import { Actions, MainButton, QuietButton, Split, Title } from "../components/ui
 
 type Props = { talk: EnglishTalk; onReady: () => void; onRestart: () => void };
 
+const SHORT_TALK_WORDS = 25;
+
 export function TalkScreen({ talk, onReady, onRestart }: Props) {
+  const words = `${talk.opening} ${talk.middle} ${talk.close}`.split(/\s+/).filter(Boolean).length;
+  const short = words < SHORT_TALK_WORDS;
   return (
     <Split
       left={
         <>
           <Title>{talk.title}</Title>
           <p className="text-lg">
-            This is your idea in English. Read it once or twice, then say it in your own way.
+            {short
+              ? "This is everything you said, in English. For a fuller talk, say your idea again and add why it matters and what you want next."
+              : "This is your idea in English. Read it once or twice, then say it in your own way."}
           </p>
-          <QuietButton onClick={onRestart}>That's not what I meant</QuietButton>
+          <QuietButton onClick={onRestart}>
+            {short ? "Say my idea again" : "That's not what I meant"}
+          </QuietButton>
         </>
       }
       right={

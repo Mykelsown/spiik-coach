@@ -66,7 +66,9 @@ Prism reads the transcript with the fillers taken out and picks one of five leve
 
 Bulbul only speaks when someone taps the button, because each voice costs credits. The page asks for a tip by its id and can't send any text, so nobody can use my key as a free voice service. The server makes each voice once and forgets it, and the tip, after 10 minutes. In mock mode the button plays a second of silence.
 
-My code chooses what the tip is about and what it advises. 105B only puts it into words. My code also refuses a talk that is much longer than the idea it came from, because the model sometimes filled out a short idea with things I never said. That makes made-up lines rarer, but it can't rule them out.
+My code chooses what the tip is about and what it advises. 105B only puts it into words.
+
+105B used to fill out short ideas with lines I never said, such as "Thank you for listening". Now an idea of 20 words or fewer skips the model, and the talk is my own words in English. For a longer idea, plain code in `src/server/sarvam/said.ts` drops any sentence that shares too few words with what I said. A made-up detail inside a true sentence can still get through.
 
 ## How it looks
 

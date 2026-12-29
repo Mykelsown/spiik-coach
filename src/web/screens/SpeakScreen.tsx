@@ -5,8 +5,13 @@ import { useRecorder } from "../audio/useRecorder.ts";
 import { RecorderPanel } from "../components/RecorderPanel.tsx";
 import { QuietButton, Split, Title } from "../components/ui.tsx";
 
-const MIN_SECONDS = 10;
 const MAX_SECONDS = 60;
+
+/** 10 seconds, or less when the talk itself is shorter than that. Three words a second is fast. */
+function fewestSeconds({ opening, middle, close }: EnglishTalk): number {
+  const words = `${opening} ${middle} ${close}`.split(/\s+/).filter(Boolean).length;
+  return Math.min(10, Math.max(2, Math.floor(words / 3)));
+}
 
 type Props = {
   talk: EnglishTalk;
@@ -18,7 +23,7 @@ type Props = {
 /** Cues in large text by default: reading aloud hides the habits I want to coach. */
 export function SpeakScreen({ talk, tryNumber, onDone, onError }: Props) {
   const recorder = useRecorder({
-    minSeconds: MIN_SECONDS,
+    minSeconds: fewestSeconds(talk),
     maxSeconds: MAX_SECONDS,
     onDone,
     onError,

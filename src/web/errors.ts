@@ -12,7 +12,7 @@ export const PROBLEMS: Record<ErrorCode, Problem> = {
   },
   "too-short": {
     title: "That was very short",
-    body: "Keep going for at least 10 seconds, so I have enough to work with.",
+    body: "Keep going a little longer, so I have enough to work with.",
     next: "record",
     button: "Record again",
   },
@@ -24,7 +24,7 @@ export const PROBLEMS: Record<ErrorCode, Problem> = {
   },
   "no-english": {
     title: "That didn't sound like English",
-    body: "This part is your English practice. Use the three cues to help you start.",
+    body: "This part is your English practice. Use the cues to help you start.",
     next: "record",
     button: "Record again",
   },

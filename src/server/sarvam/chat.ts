@@ -2,8 +2,8 @@ import { SarvamError, sarvamPost, type HttpOptions } from "./http.ts";
 
 export type Question<T> = {
   name: string;
-  /** Every field is required text, or a list of exactly `items` texts. */
-  fields: Record<string, "text" | { items: number }>;
+  /** Every field is text, text that may be empty, or a list of exactly `items` texts. */
+  fields: Record<string, "text" | "maybe-empty" | { items: number }>;
   instructions: string;
   /** What the speaker said, and anything measured from it. Sent as data, apart from the rules. */
   data: object;
@@ -22,12 +22,14 @@ function schemaFor(fields: Question<unknown>["fields"]) {
     name,
     kind === "text"
       ? { type: "string", minLength: 1 }
-      : {
-          type: "array",
-          items: { type: "string", minLength: 1 },
-          minItems: kind.items,
-          maxItems: kind.items,
-        },
+      : kind === "maybe-empty"
+        ? { type: "string" }
+        : {
+            type: "array",
+            items: { type: "string", minLength: 1 },
+            minItems: kind.items,
+            maxItems: kind.items,
+          },
   ]);
   return {
     type: "object",

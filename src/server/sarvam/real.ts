@@ -4,7 +4,7 @@ import { askForClarity } from "./clarity.ts";
 import type { SarvamClient } from "./client.ts";
 import { coachQuestion } from "./coach.ts";
 import { SarvamError, sarvamPost, type HttpOptions } from "./http.ts";
-import { talkQuestion } from "./make-talk.ts";
+import { makeTalk } from "./make-talk.ts";
 
 function speechForm(wav: Buffer, fields: Record<string, string>): FormData {
   const form = new FormData();
@@ -66,7 +66,7 @@ export function createRealClient(options: HttpOptions): SarvamClient {
       return { transcript, words: readWords(answer, transcript) };
     },
     async makeTalk(english) {
-      return askForJson(talkQuestion(english), options);
+      return makeTalk(english, options);
     },
     async scoreClarity(cleanTranscript) {
       return askForClarity(cleanTranscript, options);
